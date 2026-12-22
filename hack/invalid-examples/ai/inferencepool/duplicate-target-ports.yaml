@@ -1,0 +1,15 @@
+apiVersion: inference.networking.k8s.io/v1
+kind: InferencePool
+metadata:
+  name: duplicate-target-ports
+spec:
+  targetPorts:
+  - number: 8000
+  - number: 8000
+  selector:
+    matchLabels:
+      app: model-server
+  endpointPickerRef:
+    name: epp
+    port:
+      number: 9002

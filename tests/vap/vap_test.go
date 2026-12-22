@@ -262,6 +262,18 @@ func TestVAPValidation(t *testing.T) {
 	default:
 		t.Fatalf("invalid CRD channel: %s", crdChannel)
 	}
+
+	t.Run("should be able to install AI CRDs", func(t *testing.T) {
+		aiOverlayDir := filepath.Join("..", "..", "config", "crd", crdChannel+"-with-ai")
+		t.Cleanup(func() {
+			_, _ = executeKubectlCommand(t, kubectlLocation, kubeconfigLocation,
+				[]string{"delete", "--wait", "--ignore-not-found", "-k", aiOverlayDir})
+		})
+
+		output, err := executeKubectlCommand(t, kubectlLocation, kubeconfigLocation,
+			[]string{"apply", "--server-side", "--wait", "-k", aiOverlayDir})
+		require.NoError(t, err, "output", output)
+	})
 }
 
 func executeKubectlCommand(t *testing.T, kubectl, kubeconfig string, args []string) (string, error) {
