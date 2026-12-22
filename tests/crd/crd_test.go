@@ -31,6 +31,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
 
+	inferencev1 "sigs.k8s.io/gateway-api/apis/ai/inference/v1"
 	v1 "sigs.k8s.io/gateway-api/apis/v1"
 	"sigs.k8s.io/gateway-api/apis/v1beta1"
 	apisxv1alpha1 "sigs.k8s.io/gateway-api/apisx/v1alpha1"
@@ -54,6 +55,7 @@ func TestCRDValidation(t *testing.T) {
 	v1beta1.Install(scheme)
 	v1.Install(scheme)
 	apisxv1alpha1.Install(scheme)
+	inferencev1.Install(scheme)
 
 	// Add core APIs in case we refer secrets, services and configmaps
 	corev1.AddToScheme(scheme)
@@ -75,6 +77,7 @@ func TestCRDValidation(t *testing.T) {
 			CRDInstallOptions: envtest.CRDInstallOptions{
 				Paths: []string{
 					filepath.Join("..", "..", "config", "crd", crdChannel),
+					filepath.Join("..", "..", "config", "crd", "ai"),
 				},
 				CleanUpAfterUse: true,
 			},
@@ -100,6 +103,7 @@ func TestCRDValidation(t *testing.T) {
 		apiResources, err := executeKubectlCommand(t, kubectlLocation, kubeconfigLocation, []string{"api-resources"})
 		require.NoError(t, err)
 		require.Contains(t, apiResources, "gateway.networking.k8s.io/v1")
+		require.Contains(t, apiResources, "inference.networking.k8s.io/v1")
 	})
 
 	t.Run("should be able to install standard examples", func(t *testing.T) {
@@ -112,6 +116,11 @@ func TestCRDValidation(t *testing.T) {
 			t.Skipf("experimental channel not being tested")
 		}
 		output, err := executeKubectlCommand(t, kubectlLocation, kubeconfigLocation, []string{"apply", "--recursive", "-f", filepath.Join("..", "..", "examples", "experimental")})
+		assert.NoError(t, err, "output", output)
+	})
+
+	t.Run("should be able to install ai examples", func(t *testing.T) {
+		output, err := executeKubectlCommand(t, kubectlLocation, kubeconfigLocation, []string{"apply", "--recursive", "-f", filepath.Join("..", "..", "examples", "ai")})
 		assert.NoError(t, err, "output", output)
 	})
 

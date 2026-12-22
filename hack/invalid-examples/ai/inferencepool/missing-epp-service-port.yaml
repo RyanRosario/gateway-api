@@ -1,0 +1,13 @@
+apiVersion: inference.networking.k8s.io/v1
+kind: InferencePool
+metadata:
+  name: missing-epp-service-port
+spec:
+  targetPorts:
+  - number: 8000
+  selector:
+    matchLabels:
+      app: model-server
+  endpointPickerRef:
+    name: epp
+    kind: Service

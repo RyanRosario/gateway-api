@@ -124,6 +124,17 @@ func TestVAPValidation(t *testing.T) {
 			require.NoError(t, err, "output", output)
 		})
 
+		t.Run("should be able to install AI CRDs", func(t *testing.T) {
+			t.Cleanup(func() {
+				_, _ = executeKubectlCommand(t, kubectlLocation, kubeconfigLocation,
+					[]string{"delete", "--wait", "--ignore-not-found", "-k", filepath.Join("..", "..", "config", "crd", "ai")})
+			})
+
+			output, err := executeKubectlCommand(t, kubectlLocation, kubeconfigLocation,
+				[]string{"apply", "--server-side", "--wait", "-k", filepath.Join("..", "..", "config", "crd", "ai")})
+			require.NoError(t, err, "output", output)
+		})
+
 		t.Run("should not be able to install CRDs with an older version", func(t *testing.T) {
 			versions := []struct {
 				version string
@@ -217,6 +228,17 @@ func TestVAPValidation(t *testing.T) {
 
 			output, err := executeKubectlCommand(t, kubectlLocation, kubeconfigLocation,
 				[]string{"apply", "--server-side", "--wait", "-f", filepath.Join("..", "..", "config", "crd", "experimental", "*.x-k8s.*")})
+			require.NoError(t, err, "output", output)
+		})
+
+		t.Run("should be able to install AI CRDs", func(t *testing.T) {
+			t.Cleanup(func() {
+				_, _ = executeKubectlCommand(t, kubectlLocation, kubeconfigLocation,
+					[]string{"delete", "--wait", "--ignore-not-found", "-k", filepath.Join("..", "..", "config", "crd", "ai")})
+			})
+
+			output, err := executeKubectlCommand(t, kubectlLocation, kubeconfigLocation,
+				[]string{"apply", "--server-side", "--wait", "-k", filepath.Join("..", "..", "config", "crd", "ai")})
 			require.NoError(t, err, "output", output)
 		})
 

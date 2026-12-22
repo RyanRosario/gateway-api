@@ -23,16 +23,17 @@ import (
 	"strings"
 	"testing"
 
-	v1 "sigs.k8s.io/gateway-api/apis/v1"
-	"sigs.k8s.io/gateway-api/apis/v1beta1"
-	apisxv1alpha1 "sigs.k8s.io/gateway-api/apisx/v1alpha1"
-
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
+
+	inferencev1 "sigs.k8s.io/gateway-api/apis/ai/inference/v1"
+	v1 "sigs.k8s.io/gateway-api/apis/v1"
+	"sigs.k8s.io/gateway-api/apis/v1beta1"
+	apisxv1alpha1 "sigs.k8s.io/gateway-api/apisx/v1alpha1"
 )
 
 var k8sClient client.Client
@@ -46,6 +47,7 @@ func TestMain(m *testing.M) {
 	v1beta1.Install(scheme)
 	v1.Install(scheme)
 	apisxv1alpha1.Install(scheme)
+	inferencev1.Install(scheme)
 
 	// Add core APIs in case we refer secrets, services and configmaps
 	corev1.AddToScheme(scheme)
@@ -77,6 +79,7 @@ func TestMain(m *testing.M) {
 			CRDInstallOptions: envtest.CRDInstallOptions{
 				Paths: []string{
 					filepath.Join("..", "..", "config", "crd", crdChannel),
+					filepath.Join("..", "..", "config", "crd", "ai"),
 				},
 				CleanUpAfterUse: true,
 			},
